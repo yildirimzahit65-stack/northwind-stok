@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Northwind Envanter ve Stok Takip</title>
+    <link href="https://jsdelivr.net" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+    <h2 class="mb-4 fw-bold text-primary">Northwind Envanter ve Stok Yönetim Paneli</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Toplam Ürün Çeşidi</h6>
+                    <h2 class="fw-bold mb-0">{{ toplam_urun }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Kritik Stok (< 10 Adet)</h6>
+                    <h2 class="fw-bold mb-0">{{ kritik_stok }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Toplam Kategori</h6>
+                    <h2 class="fw-bold mb-0">{{ toplam_kategori }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white fw-bold">Yeni Ürün Ekle</div>
+        <div class="card-body">
+            <form action="/urun-ekle" method="post" class="row g-2">
+                <div class="col-md-3">
+                    <input type="text" name="product_name" class="form-control" placeholder="Ürün Adı" required>
+                </div>
+                <div class="col-md-2">
+                    <select name="category_id" class="form-select" required>
+                        <option value="">Kategori Seç...</option>
+                        {% for k in kategoriler %}
+                        <option value="{{ k['CategoryID'] }}">{{ k['CategoryName'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="supplier_id" class="form-select" required>
+                        <option value="">Tedarikçi Seç...</option>
+                        {% for t in tedarikciler %}
+                        <option value="{{ t['SupplierID'] }}">{{ t['CompanyName'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" step="0.01" name="unit_price" class="form-control" placeholder="Fiyat ($)" required>
+                </div>
+                <div class="col-md-1">
+                    <input type="number" name="units_in_stock" class="form-control" placeholder="Stok" required>
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-success">Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" action="/" class="row g-2">
+                <div class="col-md-5">
+                    <input type="text" name="arama" value="{{ secili_arama }}" class="form-control" placeholder="Ürün adına göre ara...">
+                </div>
+                <div class="col-md-4">
+                    <select name="kategori_id" class="form-select">
+                        <option value="">Tüm Kategoriler</option>
+                        {% for k in kategoriler %}
+                        <option value="{{ k['CategoryID'] }}" {% if secili_kategori == k['CategoryID']|string %}selected{% endif %}>
+                            {{ k['CategoryName'] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">Filtrele</button>
+                    <a href="/" class="btn btn-outline-secondary">Sıfırla</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Ürün Adı</th>
+                        <th>Kategori</th>
+                        <th>Tedarikçi</th>
+                        <th>Birim Fiyat</th>
+                        <th>Stok Durumu</th>
+                        <th>Hızlı İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in urunler %}
+                    <tr>
+                        <td>{{ u['ProductID'] }}</td>
+                        <td class="fw-semibold">{{ u['ProductName'] }}</td>
+                        <td><span class="badge bg-secondary">{{ u['CategoryName'] or '-' }}</span></td>
+                        <td class="text-muted small">{{ u['CompanyName'] or '-' }}</td>
+                        <td>${{ "%.2f"|format(u['UnitPrice'] or 0) }}</td>
+                        <td>
+                            {% if (u['UnitsInStock'] or 0) < 10 %}
+                                <span class="badge bg-danger">{{ u['UnitsInStock'] }} Adet (Kritik!)</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ u['UnitsInStock'] }} Adet</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <form action="/stok-guncelle/{{ u['ProductID'] }}" method="post">
+                                    <input type="hidden" name="degisim" value="1">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Stok Artır">+1</button>
+                                </form>
+                                <form action="/stok-guncelle/{{ u['ProductID'] }}" method="post">
+                                    <input type="hidden" name="degisim" value="-1">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Stok Azalt">-1</button>
+                                </form>
+                                <form action="/urun-sil/{{ u['ProductID'] }}" method="post" onsubmit="return confirm('Bu ürünü silmek istediğine emin misin?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
