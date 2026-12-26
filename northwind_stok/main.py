@@ -16,13 +16,13 @@ def get_db():
   )
   conn.execute(
       "INSERT OR IGNORE INTO Products (ProductID, ProductName, SupplierID,"
-      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (101,"
+      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (13,"
       " 'Sengesir', 1, 8, 15.00, 45, 0)"
   )
   conn.execute(
       "INSERT OR IGNORE INTO Products (ProductID, ProductName, SupplierID,"
-      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (102,"
-      " 'Lahmacun', 1, 8, 8.50, 80, 0)"
+      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (14,"
+      " 'Lahmacun', 1, 8, 8.99, 80, 0)"
   )
   conn.commit()
   return conn
