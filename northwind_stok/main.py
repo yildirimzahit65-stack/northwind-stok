@@ -10,7 +10,23 @@ templates = Jinja2Templates(directory="templates")
 def get_db():
   conn = sqlite3.connect("northwind.db")
   conn.row_factory = sqlite3.Row
+  conn.execute(
+      "INSERT OR IGNORE INTO Categories (CategoryID, CategoryName) VALUES (8,"
+      " 'Yiyecekler')"
+  )
+  conn.execute(
+      "INSERT OR IGNORE INTO Products (ProductID, ProductName, SupplierID,"
+      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (101,"
+      " 'Sengesir', 1, 8, 15.00, 45, 0)"
+  )
+  conn.execute(
+      "INSERT OR IGNORE INTO Products (ProductID, ProductName, SupplierID,"
+      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (102,"
+      " 'Lahmacun', 1, 8, 8.50, 80, 0)"
+  )
+  conn.commit()
   return conn
+
 
 
 @app.get("/", response_class=HTMLResponse)
