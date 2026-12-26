@@ -30,7 +30,7 @@ def get_db():
   )
     conn.execute(
       "INSERT OR IGNORE INTO Products (ProductID, ProductName, SupplierID,"
-      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (103,"
+      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (15,"
       " 'Elma', 1, 7, 0.01, 20000, 0)"
   )
 
