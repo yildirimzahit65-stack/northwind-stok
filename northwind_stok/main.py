@@ -28,6 +28,12 @@ def get_db():
       " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (14,"
       " 'Lahmacun', 1, 8, 8.50, 80, 0)"
   )
+    conn.execute(
+      "INSERT OR IGNORE INTO Products (ProductID, ProductName, SupplierID,"
+      " CategoryID, UnitPrice, UnitsInStock, Discontinued) VALUES (103,"
+      " 'Elma', 1, 7, 0.01, 20000, 0)"
+  )
+
   conn.commit()
   return conn
 
